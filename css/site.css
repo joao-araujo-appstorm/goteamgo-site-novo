@@ -362,7 +362,7 @@ a.uso:hover{box-shadow:inset 0 0 0 2px var(--cy),0 5px 0 var(--cy-d);transform:t
 @media(prefers-reduced-motion:reduce){.hb .spr img{animation:none}}
 /* parallax: cada camada (.hb__lay e as fileiras) anda pelo site.js conforme o mouse e a rolagem (data-pz) */
 .hb__lay{position:absolute;inset:0}
-.hb__nuvem{bottom:calc(var(--gt) + 27cqh);height:22cqh;--s:240s;opacity:.92}
+.hb__nuvem{bottom:calc(var(--gt) + 25cqh);height:17cqh;--s:240s;opacity:.7}
 .hb__ave{position:absolute;left:0;bottom:var(--y);height:var(--h);aspect-ratio:var(--ar);animation:hbAve var(--v) linear var(--vd) infinite}
 .hb__ave .spr::after{display:none}
 .hb__ave .spr img{filter:none}
