@@ -26,6 +26,7 @@
   // Não detecta o idioma do navegador de propósito: o Google lê a página em inglês e indexaria a versão errada.
   const I18N = $$('[data-en]');
   let lang = 'pt';
+  const langBtn = $('.nav__lang');
   function setLang(l) {
     lang = l === 'en' ? 'en' : 'pt';
     I18N.forEach((el) => {
@@ -37,10 +38,16 @@
     });
     document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
     $$('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    if (langBtn) { // no cabeçalho é um botão só, com o idioma pra onde ele leva
+      const alvo = lang === 'en' ? 'pt' : 'en', rot = alvo === 'en' ? 'View in English' : 'Ver em português';
+      langBtn.dataset.alvo = alvo; langBtn.querySelector('span').textContent = alvo.toUpperCase();
+      langBtn.setAttribute('aria-label', rot); langBtn.title = rot;
+    }
     try { localStorage.setItem('gtg_lang', lang); } catch {}
     document.dispatchEvent(new CustomEvent('gtg:lang', { detail: lang }));
   }
   $$('.lang button').forEach((b) => b.addEventListener('click', () => { setLang(b.dataset.lang); track('language_switch', { language: b.dataset.lang }); }));
+  langBtn?.addEventListener('click', () => { const l = langBtn.dataset.alvo; setLang(l); track('language_switch', { language: l }); });
   const qLang = new URLSearchParams(location.search).get('lang');
   let saved = null; try { saved = localStorage.getItem('gtg_lang'); } catch {}
   if (qLang === 'en' || (!qLang && saved === 'en')) setLang('en');
