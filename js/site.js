@@ -19,6 +19,9 @@
     try { if (Object.keys(d).length) sessionStorage.setItem('gtg_acquisition', JSON.stringify(d)); return JSON.parse(sessionStorage.getItem('gtg_acquisition') || '{}'); } catch { return d; }
   })();
 
+  // o chat do Gingo (js/gingo-chat.js) usa estes pra mandar o lead e os eventos igual ao formulário
+  window.GTG = { track, adsConversion, acq, WA_NUMBER, page };
+
   // ---------- idioma: o português está no HTML; o inglês fica em data-en ----------
   // Não detecta o idioma do navegador de propósito: o Google lê a página em inglês e indexaria a versão errada.
   const I18N = $$('[data-en]');

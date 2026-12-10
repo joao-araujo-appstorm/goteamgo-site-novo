@@ -1,0 +1,119 @@
+/* Chat do Gingo: assistente do site que roda só no navegador, sem servidor.
+   O js/gingo-chat.js monta tudo; as respostas vêm das dúvidas da própria página e do roteiro do script.
+   Cores e fontes do page.css (--cy, --so, --ink, --fb, --fd). */
+.gchat{--mola:cubic-bezier(.34,1.56,.64,1);position:fixed;z-index:70;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));font-family:var(--fb);color:var(--ink);transition:bottom .4s var(--ease)}
+.gchat--alto{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+.gchat__sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- botão: o Gingo saindo de uma janelinha ---------- */
+.gchat__btn{position:relative;display:block;width:64px;height:64px;padding:0;border:0;border-radius:50%;cursor:pointer;color:inherit;
+  background:radial-gradient(120% 90% at 30% 12%,rgba(255,255,255,.5),rgba(255,255,255,0) 46%),linear-gradient(165deg,#12C9D1,var(--cy-i));
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),0 4px 0 #055A62,0 16px 30px -10px rgba(3,20,26,.6);
+  transition:transform .3s var(--mola),box-shadow .2s;animation:gcChega .7s var(--mola) .9s backwards}
+.gchat__btn:hover{transform:translateY(-3px) scale(1.04)}
+.gchat__btn:active{transform:translateY(3px);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),0 1px 0 #055A62,0 8px 18px -8px rgba(3,20,26,.6)}
+.gchat__btn:focus-visible{outline:3px solid var(--so);outline-offset:4px}
+/* a janela corta o Gingo só embaixo: a cabeça sai pra fora do círculo */
+.gchat__jan{position:absolute;left:0;right:0;bottom:0;height:96px;border-radius:0 0 32px 32px;overflow:hidden;pointer-events:none}
+.gchat__jan img{position:absolute;left:50%;bottom:-17px;width:84px;height:84px;max-width:none;margin-left:-42px;transform-origin:50% 90%;-webkit-user-drag:none;
+  animation:gcBoia 3.4s ease-in-out infinite,gcAceno 8s ease-in-out 2.4s infinite}
+.gchat__dot{position:absolute;top:-2px;right:-2px;width:20px;height:20px;border-radius:50%;background:var(--so);box-shadow:0 0 0 2.5px #fff;display:grid;place-items:center;font:800 11px/1 var(--fb);color:var(--ink)}
+.gchat__dot[hidden]{display:none}
+.gchat__dot::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--so);animation:gcOnda 1.8s ease-out infinite}
+.gchat--aberto .gchat__btn{transform:scale(.9)}
+@keyframes gcChega{from{opacity:0;transform:translateY(24px) scale(.6)}}
+@keyframes gcBoia{0%,100%{translate:0 0}50%{translate:0 -3px}}
+@keyframes gcAceno{0%,82%,100%{rotate:0deg}86%{rotate:-10deg}90%{rotate:8deg}94%{rotate:-6deg}97%{rotate:3deg}}
+@keyframes gcOnda{to{transform:scale(1.9);opacity:0}}
+
+/* ---------- balão pontual ---------- */
+.gchat__bolha{position:absolute;right:4px;bottom:calc(100% + 16px);width:max-content;max-width:min(272px,calc(100vw - 40px));display:flex;align-items:flex-start;gap:2px;
+  background:#fff;border-radius:20px 20px 6px 20px;box-shadow:0 0 0 1px rgba(16,34,43,.07),0 22px 44px -16px rgba(3,20,26,.5);
+  transform-origin:calc(100% - 18px) 100%;animation:gcPop .55s var(--mola) both}
+.gchat__bolha::after{content:"";position:absolute;right:20px;top:100%;border:8px solid transparent;border-top-color:#fff;border-right-width:0}
+.gchat__bolha.is-sai{animation:gcSai .25s ease-in both}
+.gchat__bolha-t{flex:1;padding:13px 2px 13px 16px;border:0;background:none;text-align:left;font:600 14.5px/1.4 var(--fb);color:var(--ink);cursor:pointer;border-radius:20px 0 0 6px}
+.gchat__bolha-t b{display:block;margin-top:6px;font:800 13px/1 var(--fb);color:var(--cy-i)}
+.gchat__bolha-t b::after{content:" →"}
+.gchat__bolha-x{flex:none;width:34px;height:34px;margin:4px 4px 0 0;border:0;border-radius:50%;background:none;color:var(--soft);font:400 20px/1 var(--fb);cursor:pointer}
+.gchat__bolha-x:hover{background:var(--bg2);color:var(--ink)}
+.gchat__bolha button:focus-visible{outline:3px solid var(--cy);outline-offset:-3px}
+@keyframes gcPop{from{opacity:0;transform:translateY(10px) scale(.5) rotate(4deg)}}
+@keyframes gcSai{to{opacity:0;transform:translateY(6px) scale(.85)}}
+
+/* ---------- janela do chat ---------- */
+.gchat__p{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));width:min(392px,calc(100vw - 32px));height:min(640px,calc(100svh - 128px));
+  display:flex;flex-direction:column;overflow:hidden;border-radius:28px;background:var(--bg2);
+  box-shadow:0 0 0 1px rgba(16,34,43,.08),0 40px 90px -24px rgba(3,20,26,.6);
+  transform-origin:calc(100% - 30px) calc(100% + 40px);opacity:0;visibility:hidden;transform:translateY(18px) scale(.9);
+  transition:opacity .22s ease,transform .5s var(--mola),visibility 0s .5s}
+.gchat--aberto .gchat__p{opacity:1;visibility:visible;transform:none;transition:opacity .22s ease,transform .5s var(--mola),visibility 0s}
+
+.gchat__h{position:relative;display:flex;align-items:center;gap:12px;padding:14px 12px 14px 16px;color:#fff;overflow:hidden;
+  background:radial-gradient(120% 140% at 100% 0%,rgba(11,184,192,.55),transparent 55%),linear-gradient(160deg,#083841,var(--night2))}
+.gchat__h::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.14),rgba(255,255,255,0) 38%);pointer-events:none}
+.gchat__av{position:relative;flex:none;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)}
+.gchat__av img{position:absolute;left:50%;bottom:-6px;width:62px;height:62px;margin-left:-31px;max-width:none;transform-origin:50% 90%;animation:gcAceno 6s ease-in-out 1s infinite;-webkit-user-drag:none}
+.gchat__av::after{content:"";position:absolute;right:0;bottom:2px;width:12px;height:12px;border-radius:50%;background:#2BD98A;box-shadow:0 0 0 2.5px #06262E}
+.gchat__ti{flex:1;min-width:0}
+.gchat__ti h2{font:800 18px/1.1 var(--fd);letter-spacing:-.01em;margin:0;color:#fff}
+.gchat__ti p{margin:3px 0 0;font:600 12.5px/1.3 var(--fb);color:rgba(255,255,255,.72)}
+.gchat__x{position:relative;z-index:1;flex:none;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;display:grid;place-items:center}
+.gchat__x:hover{background:rgba(255,255,255,.2)}
+.gchat__x:focus-visible{outline:3px solid var(--so);outline-offset:2px}
+.gchat__x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+
+.gchat__log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 14px 10px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+.gchat__m{max-width:86%;padding:11px 14px;border-radius:18px;font:500 14.5px/1.45 var(--fb);overflow-wrap:anywhere;animation:gcEntra .42s var(--ease) both}
+.gchat__m--bot{align-self:flex-start;background:#fff;border:1px solid var(--line2);border-bottom-left-radius:6px}
+.gchat__m--eu{align-self:flex-end;background:var(--so);font-weight:600;border-bottom-right-radius:6px}
+.gchat__m a{color:var(--cy-i);font-weight:700}
+.gchat__m p{margin:0}
+.gchat__m p+p{margin-top:6px}
+.gchat__m--dig{display:flex;gap:4px;padding:15px 16px}
+.gchat__m--dig i{width:7px;height:7px;border-radius:50%;background:var(--cy);animation:gcPulo 1s ease-in-out infinite}
+.gchat__m--dig i:nth-child(2){animation-delay:.15s}
+.gchat__m--dig i:nth-child(3){animation-delay:.3s}
+.gchat__res{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--bg2);border:1px dashed var(--line2);font:500 13px/1.45 var(--fb);color:var(--soft)}
+.gchat__res b{color:var(--ink)}
+@keyframes gcEntra{from{opacity:0;transform:translateY(8px) scale(.97)}}
+@keyframes gcPulo{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+
+.gchat__ops{align-self:flex-start;display:flex;flex-wrap:wrap;gap:6px;max-width:100%;margin:2px 0 4px;animation:gcEntra .42s var(--ease) .05s both}
+.gchat__op{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid #9BDDE1;background:#fff;color:var(--cy-i);
+  font:700 13.5px/1.1 var(--fb);text-decoration:none;cursor:pointer;transition:background .15s,transform .15s var(--mola)}
+.gchat__op:hover{background:var(--cy-s);transform:translateY(-1px)}
+.gchat__op:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.gchat__op--sim{border-color:transparent;background:var(--so);color:var(--ink);box-shadow:0 3px 0 var(--so-d)}
+.gchat__op--sim:hover{background:#FFD25C}
+.gchat__op--wa{border-color:transparent;background:#1FAF5A;color:#fff;box-shadow:0 3px 0 #13833F}
+.gchat__op--wa:hover{background:#25C266}
+.gchat__op svg{width:16px;height:16px;flex:none}
+.gchat__ops--usado{display:none}
+
+.gchat__f{display:flex;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line)}
+.gchat__in{flex:1;min-width:0;height:46px;padding:0 14px;border-radius:15px;border:1.5px solid var(--line2);background:var(--bg2);font:500 16px var(--fb);color:var(--ink)}
+.gchat__in::placeholder{color:#8A9BA3}
+.gchat__in:focus{outline:none;border-color:var(--cy);background:#fff;box-shadow:0 0 0 3px var(--cy-s)}
+.gchat__env{flex:none;width:46px;height:46px;border:0;border-radius:15px;background:var(--so);color:var(--ink);cursor:pointer;display:grid;place-items:center;box-shadow:0 3px 0 var(--so-d);transition:transform .1s}
+.gchat__env:active{transform:translateY(3px);box-shadow:none}
+.gchat__env:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.gchat__env svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- celular: o chat abre em tela cheia ---------- */
+@media(max-width:560px){
+  .gchat{right:calc(12px + env(safe-area-inset-right,0px))}
+  .gchat__btn{width:58px;height:58px}
+  .gchat__jan{height:88px;border-radius:0 0 29px 29px}
+  .gchat__jan img{width:76px;height:76px;margin-left:-38px;bottom:-15px}
+  .gchat__p{inset:0;width:auto;height:auto;border-radius:0;transform-origin:calc(100% - 40px) 100%}
+  .gchat__h{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+  .gchat--aberto .gchat__btn{opacity:0;pointer-events:none}
+  html.gchat-preso,html.gchat-preso body{overflow:hidden}
+}
+@media(prefers-reduced-motion:reduce){
+  .gchat__btn,.gchat__jan img,.gchat__av img,.gchat__dot::after,.gchat__bolha,.gchat__m,.gchat__ops{animation:none!important}
+  .gchat__p,.gchat--aberto .gchat__p{transform:none;transition:opacity .2s,visibility 0s}
+  .gchat__log{scroll-behavior:auto}
+}
+@media print{.gchat{display:none}}

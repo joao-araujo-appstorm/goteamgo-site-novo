@@ -564,6 +564,10 @@ a.uso:hover{box-shadow:inset 0 0 0 2px var(--cy),0 5px 0 var(--cy-d);transform:t
 .pista__g--spr img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:0 0;animation:sprQ .58s steps(6,jump-none) infinite;-webkit-user-drag:none}
 @media(prefers-reduced-motion:reduce){.pista__g--spr img{animation:none}}
 
+/* Dúvidas: o título da esquerda acompanha as perguntas (o sticky do page.css só funciona se a coluna
+   não esticar até a altura da lista) */
+.faq-g .head{align-self:start}
+
 /* chegada:inicio */
 /* fim da história: no contato o Gingo chega correndo pela borda do formulário, para na faixa quadriculada e comemora.
    Sem JS ou com "reduzir movimento", ele já aparece comemorando. O site.js põe .chegada--js e, quando o formulário
