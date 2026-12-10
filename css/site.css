@@ -341,12 +341,7 @@ a.uso:hover{box-shadow:inset 0 0 0 2px var(--cy),0 5px 0 var(--cy-d);transform:t
 .hb__wind i:nth-child(4){bottom:20cqh;width:9cqw;animation-delay:-.5s;animation-duration:2.1s}
 @keyframes hbWind{from{left:105%}to{left:-30%}}
 .hx--b .hx__stores>span{color:var(--ink);text-shadow:none}
-@media(max-width:760px){
-  .hx__stores>span{display:none}
-  .hx__store{width:44px;height:44px;padding:0;justify-content:center}
-  .hx__store svg{width:20px;height:20px}
-  .hx__store-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-}
+@media(max-width:760px){.hx__stores>span{display:none}}
 @container (max-width:700px){
   .hb__p--w{display:none}
   .hb__p{left:var(--xm,var(--x))}
