@@ -71,7 +71,33 @@
   const hero = $('.hx');
   if (hero) {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    new IntersectionObserver(([e]) => hero.classList.toggle('is-paused', !e.isIntersecting)).observe(hero);
+    let naTela = true;
+    new IntersectionObserver(([e]) => { naTela = e.isIntersecting; hero.classList.toggle('is-paused', !naTela); }).observe(hero);
+    // imagens da cena não arrastam nem abrem o menu de "salvar imagem"
+    hero.addEventListener('dragstart', (e) => { if (e.target.closest('.hx__scene')) e.preventDefault(); });
+    hero.addEventListener('contextmenu', (e) => { if (e.target.closest('.hx__scene')) e.preventDefault(); });
+
+    // parallax: cada camada (data-pz="mouse rolagem") anda um pouco com o mouse e fica pra trás na rolagem
+    const lays = $$('[data-pz]', hero).map((el) => { const [m, r] = el.dataset.pz.split(' ').map(Number); return { el, m, r }; });
+    if (lays.length && !still) {
+      const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+      let alvo = 0, x = 0, raf = 0;
+      const pinta = () => {
+        raf = 0;
+        x += (alvo - x) * 0.07;
+        if (Math.abs(alvo - x) < 0.001) x = alvo;
+        const y = Math.min(Math.max(scrollY, 0), hero.offsetHeight);
+        lays.forEach((l) => { l.el.style.translate = `${(-x * l.m * 26).toFixed(2)}px ${(y * l.r).toFixed(1)}px`; });
+        if (x !== alvo) raf = requestAnimationFrame(pinta);
+      };
+      const pede = () => { if (!raf && naTela) raf = requestAnimationFrame(pinta); };
+      addEventListener('scroll', pede, { passive: true });
+      if (mouse) {
+        hero.addEventListener('pointermove', (e) => { alvo = (e.clientX / innerWidth) * 2 - 1; pede(); });
+        hero.addEventListener('pointerleave', () => { alvo = 0; pede(); });
+      }
+      pede();
+    }
     const runner = $('[data-hx-runner]', hero);
     let sprintT = 0;
     runner && !still && runner.addEventListener('click', () => {

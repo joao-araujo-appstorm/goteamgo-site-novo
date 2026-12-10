@@ -270,7 +270,7 @@ a.uso:hover{box-shadow:inset 0 0 0 2px var(--cy),0 5px 0 var(--cy-d);transform:t
 .hx--b .hx__sky{background:radial-gradient(70% 46% at 50% 74%,rgba(255,226,150,.55),rgba(255,226,150,0) 70%),linear-gradient(180deg,#053A50 0%,#09607C 36%,#1A97B0 70%,#7FD6DE 100%)}
 .hb{position:absolute;inset:0;--base:max(64px,10cqh);--gt:calc(var(--base) + 18cqh);overflow:hidden}
 .hb__sun{position:absolute;left:50%;bottom:calc(var(--gt) + 6cqh);width:min(58cqh,40cqw);aspect-ratio:1;translate:-50% 0;border-radius:50%;background:radial-gradient(circle,#FFE08A 0,#FFC533 62%,#FFB61C 100%);box-shadow:0 0 0 2.6cqh rgba(255,197,51,.14),0 0 18cqh rgba(255,197,51,.42)}
-.hb__strip{position:absolute;left:0;display:flex;width:max-content;will-change:transform;animation:hbScroll var(--s) linear infinite}
+.hb__strip{position:absolute;left:-48px;display:flex;width:max-content;will-change:transform;animation:hbScroll var(--s) linear infinite}
 .hb__strip svg,.hb__strip img{display:block;height:100%;width:auto;max-width:none;flex:none}
 .hb__longe{bottom:calc(var(--gt) - 1px);height:50cqh;--s:150s;opacity:.92}
 .hb__perto{bottom:calc(var(--gt) - 1px);height:34cqh;--s:62s}
@@ -360,6 +360,49 @@ a.uso:hover{box-shadow:inset 0 0 0 2px var(--cy),0 5px 0 var(--cy-d);transform:t
 .hb__row--meio .spr img{filter:saturate(.9) brightness(1.03) contrast(.95)}
 @keyframes sprQ{to{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){.hb .spr img{animation:none}}
+/* parallax: cada camada (.hb__lay e as fileiras) anda pelo site.js conforme o mouse e a rolagem (data-pz) */
+.hb__lay{position:absolute;inset:0}
+.hb__nuvem{bottom:calc(var(--gt) + 27cqh);height:22cqh;--s:240s;opacity:.92}
+.hb__ave{position:absolute;left:0;bottom:var(--y);height:var(--h);aspect-ratio:var(--ar);animation:hbAve var(--v) linear var(--vd) infinite}
+.hb__ave .spr::after{display:none}
+.hb__ave .spr img{filter:none}
+@keyframes hbAve{from{transform:translateX(-12cqw)}to{transform:translateX(112cqw)}}
+/* Gingo do Gemini: mesma altura do SVG, largura pela proporção do quadro */
+.hx__runner--spr{aspect-ratio:var(--ar);width:calc(var(--gs) * var(--ar) * .9)}
+.hx__gingo--spr{overflow:hidden;transform:none}
+.hx__gingo--spr img{display:block;height:100%;width:calc(var(--n) * 100%);max-width:none;animation:sprQ var(--run) steps(var(--n)) infinite}
+@media(prefers-reduced-motion:reduce){.hx__gingo--spr img,.hb__ave{animation:none}.hb__ave{display:none}}
+/* imagens da cena: não arrastam, não selecionam, não abrem "salvar imagem" (só o Gingo recebe toque) */
+.hx__scene{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hx__scene img{-webkit-user-drag:none}
+.hx__runner{pointer-events:auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* introdução (só na primeira visita da sessão; o <head> põe a classe "intro" no <html>):
+   o céu clareia, o sol nasce, a cidade sobe atrás do chão, a turma chega e o Gingo entra correndo */
+@media(prefers-reduced-motion:no-preference){
+  .intro .hx__sky::after{content:"";position:absolute;inset:0;background:#021F2C;animation:hxAlvorada 1.9s ease-out both}
+  .intro .hb__sun{animation:hbNasce 2.2s cubic-bezier(.16,.84,.3,1) .1s backwards}
+  .intro .hb__lay--nuvem,.intro .hb__lay--aves{animation:hbAparece 2s ease-out .9s backwards}
+  .intro .hb__lay--longe{animation:hbSobe 1.5s cubic-bezier(.2,.8,.2,1) .2s backwards}
+  .intro .hb__lay--perto{animation:hbSobe 1.4s cubic-bezier(.2,.8,.2,1) .38s backwards}
+  .intro .hb__lay--arv{animation:hbBrota 1.1s cubic-bezier(.2,.8,.2,1) .55s backwards}
+  .intro .hb__row--fundo{animation:hbChega 1.3s cubic-bezier(.2,.8,.2,1) .6s backwards}
+  .intro .hb__row--meio{animation:hbChega 1.3s cubic-bezier(.2,.8,.2,1) .72s backwards}
+  .intro .hb__row--frente:not(.hb__gw){animation:hbChega 1.3s cubic-bezier(.2,.8,.2,1) .84s backwards}
+  .intro .hb__gw{animation:hbGingo 1.6s cubic-bezier(.22,.9,.32,1) .3s backwards}
+  .intro .hx__copy>*{animation:hxTexto 1s cubic-bezier(.2,.8,.2,1) backwards}
+  .intro .hx__copy>:nth-child(1){animation-delay:.15s}
+  .intro .hx__copy>:nth-child(2){animation-delay:.3s}
+  .intro .hx__copy>:nth-child(3){animation-delay:.45s}
+  .intro .hx__stores{animation:hbAparece .9s ease-out 1.3s backwards}
+}
+@keyframes hxAlvorada{from{opacity:.82}to{opacity:0}}
+@keyframes hbNasce{from{transform:translateY(55%) scale(.92);filter:saturate(.6) brightness(.85)}}
+@keyframes hbSobe{from{transform:translateY(24%)}}
+@keyframes hbBrota{from{opacity:0;transform:translateY(3%)}}
+@keyframes hbChega{from{opacity:0;transform:translateX(-16cqw)}}
+@keyframes hbGingo{from{transform:translateX(-75cqw)}}
+@keyframes hbAparece{from{opacity:0}}
+@keyframes hxTexto{from{opacity:0;transform:translateY(22px)}}
 @keyframes hbPedT{0%{transform:rotate(-62.4deg)}8.333%{transform:rotate(-65.2deg)}16.667%{transform:rotate(-62.0deg)}25%{transform:rotate(-54.1deg)}33.333%{transform:rotate(-43.7deg)}41.667%{transform:rotate(-33.8deg)}50%{transform:rotate(-27.9deg)}58.333%{transform:rotate(-27.6deg)}66.667%{transform:rotate(-31.4deg)}75%{transform:rotate(-37.6deg)}83.333%{transform:rotate(-45.8deg)}91.667%{transform:rotate(-54.9deg)}100%{transform:rotate(-62.4deg)}}
 @keyframes hbPedK{0%{transform:rotate(99.5deg)}8.333%{transform:rotate(93.8deg)}16.667%{transform:rotate(82.5deg)}25%{transform:rotate(68.0deg)}33.333%{transform:rotate(53.3deg)}41.667%{transform:rotate(42.1deg)}50%{transform:rotate(39.8deg)}58.333%{transform:rotate(48.0deg)}66.667%{transform:rotate(61.8deg)}75%{transform:rotate(76.7deg)}83.333%{transform:rotate(89.7deg)}91.667%{transform:rotate(97.9deg)}100%{transform:rotate(99.5deg)}}
 /* hero-b:fim */
