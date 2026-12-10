@@ -77,6 +77,8 @@
     { id: 'personaliza', k: ['personaliz', 'customiz', 'minha marca', 'logo', 'identidade', 'regras', 'premio', 'premiac', 'brand', 'prize', 'reward'] },
     { id: 'duracao', k: ['quanto tempo', 'duracao', 'dura', 'curta', 'continua', 'por mes', 'mensal', 'um dia', 'how long', 'duration', 'monthly'] },
     { id: 'tamanho', k: ['quantas pessoas', 'quantos funcionarios', 'funcionarios', 'colaboradores', 'tamanho', 'pequena', 'grande', 'limite', 'how many', 'employees', 'team size'] },
+    { id: 'quiz', k: ['quiz', 'qr code', 'qrcode', 'qr', 'perguntas ao vivo', 'kahoot', 'trivia', 'telao'] },
+    { id: 'corrida', k: ['corrida', 'corrida de rua', 'maratona', 'meia maratona', 'numero de peito', 'inscricao', 'inscricoes', 'pagamento', 'largada', '5 km', '5km', '10 km', '10km', 'race', 'running', 'run'] },
     { id: 'eventos', k: ['evento', 'congresso', 'feira', 'convencao', 'event'] },
     { id: 'esg', k: ['esg', 'sustentab', 'voluntari', 'co2', 'carbono', 'ambiental', 'sustainab'] },
     { id: 'bemestar', k: ['bem estar', 'saude mental', 'nr 1', 'nr1', 'qualidade de vida', 'wellness', 'wellbeing', 'saude'] },
@@ -140,6 +142,8 @@
     email: () => [t('<p>Pode escrever pra <a href="mailto:contato@goteamgo.com.br">contato@goteamgo.com.br</a>. Se preferir, chama no WhatsApp.</p>', '<p>You can write to <a href="mailto:contato@goteamgo.com.br">contato@goteamgo.com.br</a>, or message us on WhatsApp.</p>'), [OP.wa(), OP.proposta()]],
     monte: () => [t('<p>No Monte seu app você escolhe o que entra e vê o app tomar forma. No fim, manda pra gente e a demonstração já chega do seu jeito.</p>', '<p>In Build your app you choose what goes in and watch the app take shape. At the end, send it to us and the demo arrives your way.</p>'), [OP.monte(), OP.proposta()]],
     obrigado: () => [t('<p>Por nada! Se quiser seguir, eu monto a proposta com você rapidinho.</p>', '<p>Anytime! If you want to move forward, I can put the proposal together with you.</p>'), [OP.proposta(), OP.wa()]],
+    quiz: () => [t('<p>Tem sim! O quiz aparece no telão com um QR code: a galera aponta o celular, entra e responde na hora, e os votos e o pódio aparecem ao vivo, na frente de todo mundo. Cada acerto pode valer ponto no desafio.</p>', '<p>Yes! The quiz shows on the big screen with a QR code: people point their phones, join and answer on the spot, and the votes and podium show up live in front of everyone. Every right answer can score points in the challenge.</p>'), [OP.proposta(), { txt: t('Ver como funciona', 'See how it works'), href: `${RAIZ}#quiz-ao-vivo` }, OP.wa()]],
+    corrida: () => [t('<p>A gente organiza a corrida da sua empresa de ponta a ponta: inscrição e pagamento pelo app, semanas de preparação em desafio com ranking entre times e o dia da prova com resultado no telão.</p><p>Quer que eu monte a proposta da corrida com você?</p>', '<p>We organize your company’s run end to end: registration and payment in the app, weeks of training as a challenge with a team ranking, and race day with results on the big screen.</p><p>Want me to put the proposal together with you?</p>'), [OP.proposta(), { txt: t('Ver a corrida', 'See the run'), href: `${RAIZ}#corrida` }, OP.wa()]],
     naosei: () => [t('<p>Essa eu ainda não sei responder sozinho. O time da GoTeamGo te responde no WhatsApp, ou eu posso montar a proposta com você.</p>', '<p>I can’t answer that one on my own yet. The GoTeamGo team can help on WhatsApp, or I can put a proposal together with you.</p>'), [OP.wa(), OP.proposta(), OP.como()]],
   };
   // dúvidas da página que viram resposta direta
@@ -208,7 +212,11 @@
       if (o.href) {
         el.href = o.href;
         if (o.fora) { el.target = '_blank'; el.rel = 'noopener'; }
-        el.addEventListener('click', () => track('chat_link', { link_url: o.href, page_name: G().page || '' }));
+        el.addEventListener('click', () => {
+          track('chat_link', { link_url: o.href, page_name: G().page || '' });
+          const u = new URL(o.href, location.href);
+          if (u.hash && u.pathname === location.pathname) fechaChat();
+        });
       } else {
         el.type = 'button';
         el.addEventListener('click', () => { mensagem('eu', esc(o.txt)); acao(o.ac); });
