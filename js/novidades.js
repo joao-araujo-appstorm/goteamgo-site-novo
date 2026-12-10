@@ -199,6 +199,31 @@
     }
   }
 
+  // ---------- inscrição paga: aguardando o Pix › pago, e o arrecadado sobe ----------
+  const pg = document.querySelector('[data-pg]');
+  if (pg && !reduz) {
+    const arr = document.querySelector('[data-pg-arr]');
+    const pagos = document.querySelector('[data-pg-n]');
+    const brl = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    let total = 24848.9, n = 311, timers = [], rodando = false;
+    const para = () => { timers.forEach(clearTimeout); timers = []; };
+    function volta() {
+      pg.dataset.st = 'espera';
+      timers.push(setTimeout(() => {
+        pg.dataset.st = 'pago';
+        total += 79.9; n += 1;
+        arr.textContent = brl(total);
+        pagos.textContent = fmt(n);
+        arr.classList.remove('is-sobe'); void arr.offsetWidth; arr.classList.add('is-sobe');
+      }, 2200));
+      timers.push(setTimeout(volta, 5200));
+    }
+    ao(pg, (sim) => {
+      if (sim && !rodando) { rodando = true; volta(); }
+      else if (!sim && rodando) { rodando = false; para(); }
+    }, 0.5);
+  } else if (pg) pg.dataset.st = 'pago';
+
   // botão com data-objetivo: já escolhe o objetivo no formulário de contato
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-objetivo]');

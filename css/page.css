@@ -311,12 +311,14 @@ img{display:block;max-width:100%}
 .streak__grid i{aspect-ratio:3/4;border-radius:6px;background:#123943;transition:background .3s,transform .3s var(--ease)}
 .streak__grid i.on{background:var(--cy)}
 .streak__grid i.today{background:var(--co);transform:scale(1.08)}
-.ticket{display:grid;grid-template-columns:40px minmax(0,1fr) 2px 62px;gap:12px;align-items:center;background:var(--so-s);color:var(--so-i);border-radius:18px;padding:16px;width:100%;max-width:290px;position:relative;box-shadow:0 5px 0 var(--so-d)}
+.ticket{display:grid;grid-template-columns:34px minmax(0,1fr) 2px auto;gap:10px;align-items:center;background:var(--so-s);color:var(--so-i);border-radius:18px;padding:16px;width:100%;max-width:290px;position:relative;box-shadow:0 5px 0 var(--so-d)}
 .ticket small{display:block;font-size:12px;font-weight:700}
-.ticket b{font:800 italic 28px/1 var(--fs);font-variant-numeric:tabular-nums}
+.vis:has(.ticket){container-type:inline-size}
+.ticket>img{width:34px;height:34px}
+.ticket b{font:800 italic clamp(20px,9cqw,28px)/1 var(--fs);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ticket__cut{height:44px;border-left:2px dashed var(--so-d)}
 .ticket__n{text-align:center}
-.ticket__n b{font-size:34px;display:block}
+.ticket__n b{font-size:clamp(26px,12cqw,34px);display:block}
 .quiz{background:#fff;color:var(--ink);border-radius:20px;padding:14px;width:100%;max-width:290px;display:grid;gap:8px;position:relative}
 .quiz__k{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:var(--ve-i)}
 .quiz__q{font:800 16px/1.2 var(--fd);letter-spacing:-.01em;padding-right:54px}
