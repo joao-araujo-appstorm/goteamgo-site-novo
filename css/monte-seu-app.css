@@ -342,6 +342,20 @@ textarea.ma-in{height:auto;min-height:96px;padding:12px 14px;line-height:1.45;re
 @media(min-width:900px){
   .ma-main{grid-template-columns:minmax(0,1fr) clamp(400px,40vw,540px)}
   .ma-stage{position:sticky;top:64px;height:calc(100svh - 64px)}
+  /* tela larga: o conteúdo do palco anda pra direita até o celular ficar no meio da tela, embaixo dos passos;
+     o recuo é a largura do painel, e só entra quando sobra espaço (o palco nunca fica com menos de 745 px úteis) */
+  .ma-stage{--pl:clamp(0px,100vw - 1300px,540px);padding-left:var(--pl)}
+  .ma-stage__glow{left:var(--pl)}
+}
+/* notebook baixo: o texto de cima fica compacto pra sobrar altura pro celular */
+@media(min-width:900px) and (max-height:800px){
+  .ma-cap{padding-top:14px;gap:3px}
+  .ma-cap__t{font-size:26px}
+  .ma-cap__t small{font-size:13px;margin-bottom:2px}
+  .ma-cap__o{font-size:12.5px}
+  .ma-cap__last{height:26px;font-size:12px}
+  .ma-wrap{margin-top:8px}
+  .ma-hint{padding-bottom:10px}
 }
 
 /* ---------- celular e tablet em pé: palco em cima, preso, com o celular à esquerda ---------- */

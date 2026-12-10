@@ -154,5 +154,15 @@
     if (a.matches('a[href*="apps.apple.com"],a[href*="play.google.com"]')) track('app_store_click', { link_url: a.href, page_name: page });
   });
 
+  // ---------- fim da história: o Gingo chega correndo no contato e comemora (CSS da .chegada no site.css) ----------
+  const chegada = $('.chegada');
+  if (chegada && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    chegada.classList.add('chegada--js');
+    const viu = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { chegada.classList.add('is-on'); viu.disconnect(); }
+    }, { threshold: 0.9 });
+    viu.observe(chegada);
+  }
+
   $$('[data-ano]').forEach((el) => (el.textContent = String(new Date().getFullYear())));
 })();

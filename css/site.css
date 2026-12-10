@@ -557,3 +557,37 @@ a.uso:hover{box-shadow:inset 0 0 0 2px var(--cy),0 5px 0 var(--cy-d);transform:t
 
 /* botão longo em tela estreita: quebra a linha em vez de vazar (10/12) */
 @media(max-width:400px){.btn{max-width:100%;white-space:normal;text-align:center;line-height:1.2;padding-block:10px}}
+
+/* Gingo correndo na pista de "O que é o GoTeamGo": a mesma tira da hero (img/gente/gingo.webp, 6 quadros) */
+.pista__g--spr{display:block;overflow:hidden;width:auto;height:150px;aspect-ratio:567/640;animation:pistaG 13s linear infinite;
+  filter:drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff) drop-shadow(0 8px 10px rgba(4,40,48,.28))}
+.pista__g--spr img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:0 0;animation:sprQ .58s steps(6,jump-none) infinite;-webkit-user-drag:none}
+@media(prefers-reduced-motion:reduce){.pista__g--spr img{animation:none}}
+
+/* chegada:inicio */
+/* fim da história: no contato o Gingo chega correndo pela borda do formulário, para na faixa quadriculada e comemora.
+   Sem JS ou com "reduzir movimento", ele já aparece comemorando. O site.js põe .chegada--js e, quando o formulário
+   aparece na tela, .is-on (gerado pelo site-ferramentas/chegada.py) */
+.chegada{--gh:var(--gw,138px);position:absolute;z-index:2;left:clamp(14px,4vw,40px);right:clamp(14px,4vw,40px);top:calc(var(--ct,var(--gw,138px)*.62) - var(--gh)*.975);height:var(--gh);container-type:inline-size;pointer-events:none;-webkit-user-select:none;user-select:none}
+.chegada__spot{position:absolute;right:0;bottom:0;width:calc(var(--gh)*.9);height:100%}
+.chegada__g{position:absolute;left:50%;bottom:0;translate:-50% 0;height:100%;overflow:hidden}
+.chegada__g img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:0 0;-webkit-user-drag:none}
+.chegada__corre{aspect-ratio:567/640;opacity:0;filter:drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff)}
+.chegada__corre img{animation:sprQ .58s steps(6,jump-none) infinite}
+.chegada__festa{aspect-ratio:var(--far);animation:bob 5s var(--ease) infinite}
+.chegada__festa--spr{filter:drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff);animation:chegadaPulo 2.4s infinite}
+.chegada__festa--spr img{animation:sprQ 2.4s steps(6,jump-none) infinite}
+.chegada__faixa{position:absolute;left:50%;bottom:calc(var(--gh)*.025);translate:-50% 0;width:calc(var(--gh)*.86);height:10px;border-radius:3px;background:repeating-conic-gradient(#0d3a45 0 25%,#fff 0 50%) 0 0/10px 10px;box-shadow:0 0 0 1.5px #fff,0 4px 10px rgba(0,0,0,.28)}
+.chegada--js .chegada__festa,.chegada--js .chegada__faixa{opacity:0}
+.chegada--js.is-on .chegada__faixa{animation:chegadaVem .5s ease-out .25s both}
+.chegada--js.is-on .chegada__corre{animation:chegadaCorre 1.6s cubic-bezier(.3,.55,.4,1) both}
+.chegada--js.is-on .chegada__festa{animation:chegadaVem .15s 1.5s both,bob 5s var(--ease) 1.65s infinite}
+.chegada--js.is-on .chegada__festa--spr{animation:chegadaVem .15s 1.5s both,chegadaPulo 2.4s 1.5s infinite}
+.chegada--js.is-on .chegada__festa--spr img{animation-delay:1.5s}
+@keyframes chegadaCorre{0%{opacity:1;transform:translateX(calc(var(--gh)*.9 - 100cqw))}94%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes chegadaVem{from{opacity:0}to{opacity:1}}
+@keyframes chegadaPulo{0%,30%{transform:none}40%{transform:translateY(-8%)}52%{transform:translateY(-9%)}64%{transform:translateY(-4%)}70%,100%{transform:none}}
+/* celular e tablet: um respiro a mais entre o texto de cima e o Gingo */
+@media(max-width:899px){.contato .cta__f{--ct:calc(var(--gw,138px)*.62 + 26px);padding-top:var(--ct)}}
+@media(prefers-reduced-motion:reduce){.chegada__corre{display:none}.chegada__festa,.chegada__festa img{animation:none!important}}
+/* chegada:fim */
