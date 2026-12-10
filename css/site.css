@@ -341,6 +341,12 @@ a.uso:hover{box-shadow:inset 0 0 0 2px var(--cy),0 5px 0 var(--cy-d);transform:t
 .hb__wind i:nth-child(4){bottom:20cqh;width:9cqw;animation-delay:-.5s;animation-duration:2.1s}
 @keyframes hbWind{from{left:105%}to{left:-30%}}
 .hx--b .hx__stores>span{color:var(--ink);text-shadow:none}
+@media(max-width:760px){
+  .hx__stores>span{display:none}
+  .hx__store{width:44px;height:44px;padding:0;justify-content:center}
+  .hx__store svg{width:20px;height:20px}
+  .hx__store-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
 @container (max-width:700px){
   .hb__p--w{display:none}
   .hb__p{left:var(--xm,var(--x))}
@@ -351,14 +357,16 @@ a.uso:hover{box-shadow:inset 0 0 0 2px var(--cy),0 5px 0 var(--cy-d);transform:t
   .hb__sun{width:min(50cqh,46cqw)}
 }
 @media(prefers-reduced-motion:reduce){.hb__pop,.hb__wind{display:none}}
-/* tiras do Nano Banana: a imagem tem os quadros lado a lado; a janela mostra um por vez (steps) */
+/* tiras do Nano Banana: a imagem tem os quadros lado a lado; a janela mostra um por vez (steps).
+   Anda por object-position, que o navegador recalcula a cada desenho: com transform em %, o Chrome guarda
+   a medida em px e, se a cena muda de tamanho depois (fonte, zoom, barra de rolagem), a figura aparece cortada */
 .hb .spr{position:relative;display:block;width:100%;height:100%;overflow:hidden}
-.hb .spr img{display:block;height:100%;width:calc(var(--n) * 100%);max-width:none;animation:sprQ var(--t) steps(var(--n)) var(--d) infinite}
+.hb .spr img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:0 0;animation:sprQ var(--t) steps(var(--n),jump-none) var(--d) infinite}
 .hb .spr::after{content:"";position:absolute;left:24%;right:24%;bottom:.6%;height:3.2%;border-radius:50%;background:rgba(6,52,64,.2);z-index:-1}
 .hb .spr{isolation:isolate}
 .hb__row--fundo .spr img{filter:saturate(.72) brightness(1.1) contrast(.84)}
 .hb__row--meio .spr img{filter:saturate(.9) brightness(1.03) contrast(.95)}
-@keyframes sprQ{to{transform:translateX(-100%)}}
+@keyframes sprQ{from{object-position:0 0}to{object-position:100% 0}}
 @media(prefers-reduced-motion:reduce){.hb .spr img{animation:none}}
 /* parallax: cada camada (.hb__lay e as fileiras) anda pelo site.js conforme o mouse e a rolagem (data-pz) */
 .hb__lay{position:absolute;inset:0}
@@ -370,7 +378,7 @@ a.uso:hover{box-shadow:inset 0 0 0 2px var(--cy),0 5px 0 var(--cy-d);transform:t
 /* Gingo do Gemini: mesma altura do SVG, largura pela proporção do quadro */
 .hx__runner--spr{aspect-ratio:var(--ar);width:calc(var(--gs) * var(--ar) * .9)}
 .hx__gingo--spr{overflow:hidden;transform:none}
-.hx__gingo--spr img{display:block;height:100%;width:calc(var(--n) * 100%);max-width:none;animation:sprQ var(--run) steps(var(--n)) infinite}
+.hx__gingo--spr img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:0 0;animation:sprQ var(--run) steps(var(--n),jump-none) infinite}
 @media(prefers-reduced-motion:reduce){.hx__gingo--spr img,.hb__ave{animation:none}.hb__ave{display:none}}
 /* imagens da cena: não arrastam, não selecionam, não abrem "salvar imagem" (só o Gingo recebe toque) */
 .hx__scene{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
