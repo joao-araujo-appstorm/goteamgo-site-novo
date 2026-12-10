@@ -2,14 +2,15 @@
    O js/gingo-chat.js monta tudo; as respostas vêm das dúvidas da própria página e do roteiro do script.
    Cores e fontes do page.css (--cy, --so, --ink, --fb, --fd). */
 .gchat{--mola:cubic-bezier(.34,1.56,.64,1);position:fixed;z-index:70;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));font-family:var(--fb);color:var(--ink);transition:bottom .4s var(--ease)}
-.gchat--alto{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
 .gchat__sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* ---------- botão: o Gingo saindo de uma janelinha ---------- */
 .gchat__btn{position:relative;display:block;width:64px;height:64px;padding:0;border:0;border-radius:50%;cursor:pointer;color:inherit;
   background:radial-gradient(120% 90% at 30% 12%,rgba(255,255,255,.5),rgba(255,255,255,0) 46%),linear-gradient(165deg,#12C9D1,var(--cy-i));
   box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),0 4px 0 #055A62,0 16px 30px -10px rgba(3,20,26,.6);
-  transition:transform .3s var(--mola),box-shadow .2s;animation:gcChega .7s var(--mola) .9s backwards}
+  transition:transform .5s var(--mola),box-shadow .2s,opacity .3s,visibility 0s}
+/* fica escondido na hero (o script tira .gchat--fora quando a pessoa sai dela) */
+.gchat--fora .gchat__btn{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(26px) scale(.6);transition:transform .3s ease-in,opacity .2s,visibility 0s .3s}
 .gchat__btn:hover{transform:translateY(-3px) scale(1.04)}
 .gchat__btn:active{transform:translateY(3px);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),0 1px 0 #055A62,0 8px 18px -8px rgba(3,20,26,.6)}
 .gchat__btn:focus-visible{outline:3px solid var(--so);outline-offset:4px}
@@ -21,7 +22,6 @@
 .gchat__dot[hidden]{display:none}
 .gchat__dot::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--so);animation:gcOnda 1.8s ease-out infinite}
 .gchat--aberto .gchat__btn{transform:scale(.9)}
-@keyframes gcChega{from{opacity:0;transform:translateY(24px) scale(.6)}}
 @keyframes gcBoia{0%,100%{translate:0 0}50%{translate:0 -3px}}
 @keyframes gcAceno{0%,82%,100%{rotate:0deg}86%{rotate:-10deg}90%{rotate:8deg}94%{rotate:-6deg}97%{rotate:3deg}}
 @keyframes gcOnda{to{transform:scale(1.9);opacity:0}}
@@ -112,7 +112,7 @@
   html.gchat-preso,html.gchat-preso body{overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){
-  .gchat__btn,.gchat__jan img,.gchat__av img,.gchat__dot::after,.gchat__bolha,.gchat__m,.gchat__ops{animation:none!important}
+  .gchat__jan img,.gchat__av img,.gchat__dot::after,.gchat__bolha,.gchat__m,.gchat__ops{animation:none!important}
   .gchat__p,.gchat--aberto .gchat__p{transform:none;transition:opacity .2s,visibility 0s}
   .gchat__log{scroll-behavior:auto}
 }

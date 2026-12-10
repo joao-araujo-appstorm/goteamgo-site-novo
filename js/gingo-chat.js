@@ -151,7 +151,7 @@
 
   // ---------- montagem da tela ----------
   const raiz = document.createElement('div');
-  raiz.className = 'gchat';
+  raiz.className = 'gchat gchat--fora';
   raiz.innerHTML = `
     <button class="gchat__btn" type="button" aria-expanded="false" aria-controls="gcPainel">
       <span class="gchat__jan"><img src="${RAIZ}img/gete-oi.webp" width="512" height="512" alt="" draggable="false"></span>
@@ -338,6 +338,16 @@
 
   // ---------- abrir e fechar ----------
   let aberto = false;
+  const heroi = document.querySelector('.hx') || document.querySelector('main > section, body > section');
+  let saiuHeroi = !heroi;
+  const mostraBotao = () => raiz.classList.toggle('gchat--fora', !saiuHeroi && !aberto);
+  if (heroi && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => {
+      saiuHeroi = e.intersectionRatio < 0.3;
+      mostraBotao();
+      if (!saiuHeroi) escondeBolha(true);
+    }, { threshold: [0, 0.3, 0.6] }).observe(heroi);
+  } else saiuHeroi = true;
   function abre(motivo = 'botao', depois) {
     if (aberto) { if (depois) depois(); return; }
     aberto = true;
@@ -366,6 +376,7 @@
     if (!aberto) return;
     aberto = false;
     raiz.classList.remove('gchat--aberto');
+    mostraBotao();
     painel.setAttribute('inert', '');
     btn.setAttribute('aria-expanded', 'false');
     document.documentElement.classList.remove('gchat-preso');
@@ -384,10 +395,11 @@
   });
 
   // ---------- balões pontuais ----------
-  // no máximo 3 por visita, cada um uma vez, 20 s entre eles, nenhum depois que a pessoa abriu o chat
-  // ou fechou dois balões. Somem sozinhos em 10 s.
+  // De vez em quando, e só pra quem parece interessado: depois de sair da hero, 25 s na página e alguma
+  // atividade (rolar bastante, abrir uma dúvida, clicar nas seções). Aparecem quando a pessoa para de rolar.
+  // No máximo 2 por visita, 90 s entre eles, nenhum depois que ela abriu o chat ou fechou dois balões.
   const BOLHAS = {
-    inicio: { pt: 'Oi! Sou o Gingo. Quer ver como fica um desafio na sua empresa?', en: 'Hi! I’m Gingo. Want to see a challenge at your company?', bpt: 'Me mostra', ben: 'Show me', ac: 'como' },
+    inicio: { pt: 'Curtindo? Eu te mostro como fica um desafio na sua empresa.', en: 'Enjoying it? I can show you a challenge at your company.', bpt: 'Me mostra', ben: 'Show me', ac: 'como' },
     painel: { pt: 'O RH acompanha tudo ao vivo no painel. Quer saber o que dá pra medir?', en: 'HR follows everything live on the dashboard. Want to know what you can measure?', bpt: 'Quero saber', ben: 'Tell me', ac: 'resultado' },
     solucoes: { pt: 'Empresa, evento ou ESG? Te ajudo a achar o formato certo.', en: 'Company, event or ESG? I’ll help you find the right format.', bpt: 'Me ajuda', ben: 'Help me', ac: 'formatos' },
     duvidas: { pt: 'Não achou sua dúvida aí? Pergunta pra mim.', en: 'Didn’t find your question? Ask me.', bpt: 'Perguntar', ben: 'Ask', ac: '' },
@@ -395,10 +407,16 @@
     saida: { pt: 'Já vai? Te ajudo a pedir uma proposta sem compromisso.', en: 'Leaving already? I can help you request a no-strings proposal.', bpt: 'Pode ser', ben: 'Sure', ac: 'proposta' },
   };
   let bolhaAtual = null, ultimaBolha = 0, timerBolha = 0;
+  const chegou = Date.now();
+  let interesse = 0, ultimoY = scrollY;
+  addEventListener('scroll', () => { if (Math.abs(scrollY - ultimoY) > 500) { interesse += 1; ultimoY = scrollY; } }, { passive: true });
+  document.addEventListener('toggle', (e) => { if (e.target.matches && e.target.matches('details') && e.target.open) interesse += 2; }, true);
+  document.addEventListener('click', (e) => { if (!raiz.contains(e.target) && e.target.closest('section')) interesse += 1; }, true);
+  const interessado = () => Date.now() - chegou > 25000 && interesse >= 4;
   const podeBolha = (id) => {
     const vistos = sessao.get('bolhas', []);
-    return !aberto && !sessao.get('abriu', false) && !document.hidden && !bolhaAtual && vistos.length < 3 && !vistos.includes(id)
-      && sessao.get('fechou', 0) < 2 && Date.now() - ultimaBolha > 20000;
+    return saiuHeroi && interessado() && !aberto && !sessao.get('abriu', false) && !document.hidden && !bolhaAtual
+      && vistos.length < 2 && !vistos.includes(id) && sessao.get('fechou', 0) < 2 && Date.now() - ultimaBolha > 90000;
   };
   function escondeBolha(rapido) {
     clearTimeout(timerBolha);
@@ -410,7 +428,7 @@
     setTimeout(() => b.remove(), 260);
   }
   function bolha(id) {
-    if (!podeBolha(id)) return;
+    if (!podeBolha(id)) return false;
     const c = BOLHAS[id];
     sessao.set('bolhas', [...sessao.get('bolhas', []), id]);
     ultimaBolha = Date.now();
@@ -428,31 +446,27 @@
       });
     });
     b.querySelector('.gchat__bolha-x').addEventListener('click', () => { sessao.set('fechou', sessao.get('fechou', 0) + 1); dot.hidden = true; escondeBolha(); });
-    timerBolha = setTimeout(() => escondeBolha(), 10000);
+    timerBolha = setTimeout(() => escondeBolha(), 9000);
+    return true;
   }
 
-  // primeira: depois da introdução da hero (ou 7 s nas outras páginas)
-  setTimeout(() => bolha('inicio'), document.querySelector('.hx') ? 9000 : 7000);
-  // por seção, quando ela aparece na tela
+  // quando a pessoa para de rolar: o balão da seção que está no meio da tela, ou o geral
   const SECOES = [['#painel', 'painel'], ['#solucoes', 'solucoes'], ['#duvidas, .faq', 'duvidas'], ['#contato, .contato', 'contato']];
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      io.unobserve(e.target);
-      setTimeout(() => bolha(e.target.dataset.gcBolha), 1200);
-    }), { threshold: 0.35 });
-    SECOES.forEach(([sel, id]) => { const el = document.querySelector(sel); if (el) { el.dataset.gcBolha = id; io.observe(el); } });
-  }
-  // saída: mouse indo pra barra de endereço (só no computador, depois de 15 s na página)
-  const chegou = Date.now();
+  const tenta = () => {
+    for (const [sel, id] of SECOES) {
+      const el = document.querySelector(sel);
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      if (r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.4) { if (bolha(id)) return; break; }
+    }
+    bolha('inicio');
+  };
+  let parou = 0;
+  addEventListener('scroll', () => { clearTimeout(parou); parou = setTimeout(tenta, 1500); }, { passive: true });
+  // saída: mouse indo pra barra de endereço (só no computador e só pra quem já estava interessado)
   document.addEventListener('mouseout', (e) => {
-    if (!e.relatedTarget && e.clientY < 8 && Date.now() - chegou > 15000 && matchMedia('(hover: hover)').matches) bolha('saida');
+    if (!e.relatedTarget && e.clientY < 8 && matchMedia('(hover: hover)').matches) bolha('saida');
   });
 
-  // no celular, enquanto os botões das lojas da hero estão na tela, o Gingo sobe um pouco pra não cobrir
-  const lojas = document.querySelector('.hx__stores');
-  if (lojas && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => raiz.classList.toggle('gchat--alto', e.isIntersecting && matchMedia('(max-width: 760px)').matches)).observe(lojas);
-  }
   rotulos();
 })();
